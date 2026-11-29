@@ -83,6 +83,12 @@ class CoreTests(unittest.TestCase):
                                 (4660, '1h 1m'), (177460, '2d 1h')]:
             self.assertEqual(self.core.reset_text(reset, now=1000), expected)
 
+    def test_percent_text_uses_at_most_one_decimal(self):
+        for raw, expected in [(0, '0%'), (0.04, '<0.1%'), (3.77, '3.8%'),
+                              (51, '51%'), (62.5, '62.5%'), (99.95, '>99.9%'),
+                              (100, '100%')]:
+            self.assertEqual(self.core.percent_text(raw), expected)
+
     def test_safe_auth_errors_and_fresh_credentials(self):
         self.assertEqual(self.core.load_auth(), {'access_token': 'fake-token', 'account_id': 'fake-account'})
         for value in ('fake-token INVALID JSON', '{}', 'null', '{"tokens":{"access_token":true,"account_id":"x"}}'):

@@ -208,6 +208,19 @@ def save_cached_usage(usage) -> None:
                 pass
 
 
+def percent_text(percent) -> str:
+    value = float(percent)
+    if value <= 0:
+        return '0%'
+    if value < 0.1:
+        return '<0.1%'
+    if 99.9 < value < 100:
+        return '>99.9%'
+    if value >= 100:
+        return '100%'
+    return f'{value:.1f}'.removesuffix('.0') + '%'
+
+
 def reset_text(reset_at, now=None) -> str:
     """Human countdown, rounding up so an upcoming reset is not shown as due."""
     if reset_at is None or not _number(reset_at):

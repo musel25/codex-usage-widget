@@ -18,7 +18,7 @@ gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, Gio, GLib, Gtk
 
 from codex_usage_core import (
-    Usage, UsageError, current_account_key, fetch_usage, fetch_reset_passes, format_pass_expiry, load_cached_usage, load_cached_passes, reset_text, save_cached_usage, save_cached_passes,
+    Usage, UsageError, current_account_key, fetch_usage, fetch_reset_passes, format_pass_expiry, load_cached_usage, load_cached_passes, percent_text, reset_text, save_cached_usage, save_cached_passes,
 )
 
 CSS = b'''
@@ -65,7 +65,7 @@ class Meter(Gtk.DrawingArea):
     def update(self, percent):
         self.percent = percent
         self.get_accessible().set_description(
-            'Weekly usage unavailable' if percent is None else f'{percent:g}% of weekly usage used'
+            'Weekly usage unavailable' if percent is None else f'{percent_text(percent)} of weekly usage used'
         )
         self.queue_draw()
 
@@ -339,9 +339,9 @@ class UsageWindow(Gtk.ApplicationWindow):
         self.plan.set_text(plans.get(usage.plan, usage.plan.replace('_', ' ').title())[:28])
         week = usage.weekly
         if week:
-            self.value.set_text(f'{week.used_percent:g}%')
+            self.value.set_text(percent_text(week.used_percent))
             self.meter.update(week.used_percent)
-            self.remaining.set_text(f'{max(0, 100 - week.used_percent):g}% remaining this week')
+            self.remaining.set_text(f'{percent_text(max(0, 100 - week.used_percent))} remaining this week')
             self.reset.set_text(('In ' + reset_text(week.reset_at)) if week.reset_at and week.reset_at > datetime.now().timestamp() else reset_text(week.reset_at))
             if week.reset_at:
                 self.reset_date.set_text(datetime.fromtimestamp(week.reset_at).astimezone().strftime('%a, %b %-d at %-I:%M %p %Z'))
@@ -355,7 +355,7 @@ class UsageWindow(Gtk.ApplicationWindow):
             self.reset_date.set_text('Your account did not return a weekly window')
         self.session.set_visible(usage.session is not None)
         if usage.session:
-            self.session.set_text(f'5-hour usage: {usage.session.used_percent:g}% used')
+            self.session.set_text(f'5-hour usage: {percent_text(usage.session.used_percent)} used')
         age = max(0, int((datetime.now().timestamp() - usage.fetched_at) / 60))
         age_text = 'just now' if age == 0 else f'{age}m ago' if age < 60 else f'{age // 60}h ago'
         self.status.set_text(f'{"Saved" if self.cached else "Updated"} {age_text}' + (' \u00b7 stale' if self.cached else ''))
