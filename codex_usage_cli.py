@@ -4,7 +4,7 @@ from dataclasses import asdict
 import json
 import sys
 
-from codex_usage_core import UsageError, fetch_usage, fetch_reset_passes, format_pass_expiry, reset_text
+from codex_usage_core import UsageError, fetch_usage, fetch_reset_passes, format_pass_expiry, percent_text, reset_text
 
 
 def main(argv=None) -> int:
@@ -31,8 +31,8 @@ def main(argv=None) -> int:
             if window is None:
                 print(f'{label}: unavailable')
             else:
-                print(f'{label}: {window.used_percent:g}% used '
-                      f'({100 - window.used_percent:g}% remaining) · '
+                print(f'{label}: {percent_text(window.used_percent)} used '
+                      f'({percent_text(max(0, 100 - window.used_percent))} remaining) · '
                       f'reset: {reset_text(window.reset_at)}')
         print('Available limit resets:')
         if passes is None:
